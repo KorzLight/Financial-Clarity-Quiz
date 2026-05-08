@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Financial Clarity Quiz | Reframed Financial Coaching</title>
+        <style>
+            /* === CORE THEME === */
+            :root {
+                --primary-purple: #4b2763;
+                --accent-gold: #c6a653;
+                --text-dark: #333333;
+                --bg-light: #f4f4f9;
+            }
+
+            body,
+            html {
+                margin: 0;
+                padding: 0;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                color: var(--text-dark);
+                background-color: var(--bg-light);
+            }
+
+            /* === HEADER === */
+            .header {
+                background: white;
+                text-align: center;
+                padding: 20px;
+                border-bottom: 5px solid var(--primary-purple);
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            }
+
+            /* === PROGRESS BAR === */
+            .progress-container {
+                max-width: 800px;
+                margin: 30px auto 10px;
+                padding: 0 20px;
+            }
+
+            .progress-text {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.9rem;
+                color: #666;
+                margin-bottom: 8px;
+                font-weight: bold;
+                text-transform: uppercase;
+            }
+
+            .progress-track {
+                width: 100%;
+                height: 10px;
+                background-color: #e0e0e0;
+                border-radius: 10px;
+                overflow: hidden;
+            }
+
+            .progress-fill {
+                height: 100%;
+                background-color: var(--accent-gold);
+                width: 0%;
+                transition: width 0.4s ease;
+            }
+
+            /* === QUIZ SECTION === */
+            .quiz-section {
+                max-width: 800px;
+                margin: 20px auto 60px;
+                padding: 0 20px;
+            }
+
+            .question-step {
+                display: none;
+                background: white;
+                padding: 40px;
+                border-radius: 10px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+                animation: fadeIn 0.4s ease;
+            }
+
+            .question-step.active {
+                display: block;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .question-category {
+                font-size: 0.9rem;
+                text-transform: uppercase;
+                color: var(--accent-gold);
+                letter-spacing: 1px;
+                margin-bottom: 10px;
+                font-weight: bold;
+            }
+
+            .question-title {
+                font-size: 1.5rem;
+                color: var(--primary-purple);
+                margin-bottom: 25px;
+                line-height: 1.4;
+            }
+
+            .options label {
+                display: block;
+                background: #f9f9f9;
+                padding: 15px 20px;
+                margin-bottom: 12px;
+                border-radius: 6px;
+                cursor: pointer;
+                border: 2px solid #eee;
+                transition: 0.2s;
+                font-size: 1.1rem;
+            }
+
+            .options label:hover {
+                border-color: #d8cce0;
+                background: #fdfafc;
+            }
+
+            /* Highlight selected option */
+            .options input[type='radio']:checked + span {
+                font-weight: bold;
+            }
+            .options label:has(input[type='radio']:checked) {
+                border-color: var(--primary-purple);
+                background: #f3eef7;
+            }
+
+            .options input[type='radio'] {
+                margin-right: 15px;
+                accent-color: var(--primary-purple);
+                transform: scale(1.2);
+            }
+
+            /* Navigation Buttons */
+            .nav-buttons {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 30px;
+                padding-top: 20px;
+                border-top: 1px solid #eee;
+            }
+
+            .btn {
+                padding: 15px 30px;
+                font-size: 1.1rem;
+                font-weight: bold;
+                border-radius: 6px;
+                cursor: pointer;
+                border: none;
+                transition: 0.3s;
+                text-transform: uppercase;
+            }
+
+            .btn-back {
+                background-color: #eee;
+                color: #555;
+            }
+
+            .btn-back:hover {
+                background-color: #ddd;
+            }
+
+            .btn-next,
+            .btn-submit {
+                background-color: var(--primary-purple);
+                color: white;
+            }
+
+            .btn-next:hover,
+            .btn-submit:hover {
+                background-color: #381d4a;
+            }
+
+            .btn-next:disabled {
+                background-color: #ccc;
+                cursor: not-allowed;
+            }
+
+            /* === RESULTS SECTION === */
+            #results-container {
+                display: none;
+                background: white;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                margin: 20px auto 60px;
+                max-width: 800px;
+            }
+
+            .results-header {
+                background-color: var(--primary-purple);
+                color: white;
+                text-align: center;
+                padding: 40px 20px;
+            }
+
+            .score-circle {
+                width: 150px;
+                height: 150px;
+                border: 5px solid var(--accent-gold);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 3.5rem;
+                font-weight: bold;
+                margin: 20px auto;
+                color: var(--accent-gold);
+            }
+
+            .coach-section {
+                padding: 40px;
+                text-align: center;
+                background: #fafafa;
+            }
+
+            .cta-button {
+                display: inline-block;
+                background-color: var(--accent-gold);
+                color: var(--primary-purple);
+                text-decoration: none;
+                padding: 15px 30px;
+                font-weight: bold;
+                font-size: 1.1rem;
+                border-radius: 5px;
+                margin-top: 20px;
+                text-transform: uppercase;
+                transition: 0.2s;
+            }
+
+            .cta-button:hover {
+                background-color: #b3954a;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h2 style="color: var(--primary-purple); margin: 0">FINANCIAL CLARITY QUIZ</h2>
+        </div>
+
+        <div class="progress-container" id="progress-container">
+            <div class="progress-text">
+                <span>Your Progress</span>
+                <span id="progress-text-percent">1 of 10</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="quiz-section">
+            <form id="quizForm">
+                <div class="question-step active" id="step-1">
+                    <div class="question-category">Budgeting & Spending</div>
+                    <div class="question-title">How would you describe your approach to budgeting?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q1" value="3" onchange="enableNext(1)" /> <span>A. I consistently follow a written budget or spending plan.</span></label>
+                        <label><input type="radio" name="q1" value="2" onchange="enableNext(1)" /> <span>B. I have a general idea of my spending, but struggle to stick to a budget.</span></label>
+                        <label><input type="radio" name="q1" value="1" onchange="enableNext(1)" /> <span>C. I don't have a budget and spend without a clear plan.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <div></div>
+                        <button type="button" class="btn btn-next" id="next-1" onclick="nextStep(1)" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="question-step" id="step-2">
+                    <div class="question-category">Savings & Emergency Fund</div>
+                    <div class="question-title">How prepared are you with emergency savings?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q2" value="3" onchange="enableNext(2)" /> <span>A. I have at least 3-6 months of essential living expenses saved.</span></label>
+                        <label><input type="radio" name="q2" value="2" onchange="enableNext(2)" /> <span>B. I have some savings, but less than 3 months.</span></label>
+                        <label><input type="radio" name="q2" value="1" onchange="enableNext(2)" /> <span>C. I have no emergency fund.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-back" onclick="prevStep(2)">Back</button>
+                        <button type="button" class="btn btn-next" id="next-2" onclick="nextStep(2)" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="question-step" id="step-3">
+                    <div class="question-category">Savings & Emergency Fund</div>
+                    <div class="question-title">Are you saving toward specific financial goals?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q3" value="3" onchange="enableNext(3)" /> <span>A. I'm actively saving for both short- and long-term goals.</span></label>
+                        <label><input type="radio" name="q3" value="2" onchange="enableNext(3)" /> <span>B. I have some savings, but not tied to clear goals.</span></label>
+                        <label><input type="radio" name="q3" value="1" onchange="enableNext(3)" /> <span>C. I'm not saving for specific goals.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-back" onclick="prevStep(3)">Back</button>
+                        <button type="button" class="btn btn-next" id="next-3" onclick="nextStep(3)" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="question-step" id="step-4">
+                    <div class="question-category">Debt Management</div>
+                    <div class="question-title">How would you describe your current debt situation?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q4" value="3" onchange="enableNext(4)" /> <span>A. I have no consumer debt.</span></label>
+                        <label><input type="radio" name="q4" value="2" onchange="enableNext(4)" /> <span>B. I have some debt and a clear plan to pay it off.</span></label>
+                        <label><input type="radio" name="q4" value="1" onchange="enableNext(4)" /> <span>C. My debt feels overwhelming and I don't have a plan.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-back" onclick="prevStep(4)">Back</button>
+                        <button type="button" class="btn btn-next" id="next-4" onclick="nextStep(4)" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="question-step" id="step-5">
+                    <div class="question-category">Investing</div>
+                    <div class="question-title">How would you describe your investment activity?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q5" value="3" onchange="enableNext(5)" /> <span>A. I'm consistently investing for my future (e.g., retirement).</span></label>
+                        <label><input type="radio" name="q5" value="2" onchange="enableNext(5)" /> <span>B. I've started investing but it's inconsistent.</span></label>
+                        <label><input type="radio" name="q5" value="1" onchange="enableNext(5)" /> <span>C. I haven't started investing yet.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-back" onclick="prevStep(5)">Back</button>
+                        <button type="button" class="btn btn-next" id="next-5" onclick="nextStep(5)" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="question-step" id="step-6">
+                    <div class="question-category">Credit Score Health</div>
+                    <div class="question-title">What's your current approach to your credit score?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q6" value="3" onchange="enableNext(6)" /> <span>A. I know my score and actively work to maintain/improve it.</span></label>
+                        <label><input type="radio" name="q6" value="2" onchange="enableNext(6)" /> <span>B. I know my score, but it needs work.</span></label>
+                        <label><input type="radio" name="q6" value="1" onchange="enableNext(6)" /> <span>C. I don't know my credit score.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-back" onclick="prevStep(6)">Back</button>
+                        <button type="button" class="btn btn-next" id="next-6" onclick="nextStep(6)" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="question-step" id="step-7">
+                    <div class="question-category">Income & Cash Flow</div>
+                    <div class="question-title">How well does your income support your lifestyle?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q7" value="3" onchange="enableNext(7)" /> <span>A. My income comfortably covers my expenses with money left over.</span></label>
+                        <label><input type="radio" name="q7" value="2" onchange="enableNext(7)" /> <span>B. My income generally covers expenses, but it's tight.</span></label>
+                        <label><input type="radio" name="q7" value="1" onchange="enableNext(7)" /> <span>C. My expenses often exceed my income.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-back" onclick="prevStep(7)">Back</button>
+                        <button type="button" class="btn btn-next" id="next-7" onclick="nextStep(7)" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="question-step" id="step-8">
+                    <div class="question-category">Financial Goals & Planning</div>
+                    <div class="question-title">How clear are your financial goals?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q8" value="3" onchange="enableNext(8)" /> <span>A. I have clear, written financial goals for the next 1-5 years.</span></label>
+                        <label><input type="radio" name="q8" value="2" onchange="enableNext(8)" /> <span>B. I have some general ideas but nothing specific.</span></label>
+                        <label><input type="radio" name="q8" value="1" onchange="enableNext(8)" /> <span>C. I haven't thought much about my financial future.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-back" onclick="prevStep(8)">Back</button>
+                        <button type="button" class="btn btn-next" id="next-8" onclick="nextStep(8)" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="question-step" id="step-9">
+                    <div class="question-category">Mindset & Relationship with Money</div>
+                    <div class="question-title">How would you describe your mindset around money?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q9" value="3" onchange="enableNext(9)" /> <span>A. I feel confident and positive about managing money.</span></label>
+                        <label><input type="radio" name="q9" value="2" onchange="enableNext(9)" /> <span>B. I sometimes feel anxious or uncertain.</span></label>
+                        <label><input type="radio" name="q9" value="1" onchange="enableNext(9)" /> <span>C. Money often causes me stress or anxiety.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-back" onclick="prevStep(9)">Back</button>
+                        <button type="button" class="btn btn-next" id="next-9" onclick="nextStep(9)" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="question-step" id="step-10">
+                    <div class="question-category">Financial Organization</div>
+                    <div class="question-title">How organized are your financial records?</div>
+                    <div class="options">
+                        <label><input type="radio" name="q10" value="3" onchange="enableNext(10)" /> <span>A. My financial documents are organized and easy to access.</span></label>
+                        <label><input type="radio" name="q10" value="2" onchange="enableNext(10)" /> <span>B. I know where most things are, but it's a bit messy.</span></label>
+                        <label><input type="radio" name="q10" value="1" onchange="enableNext(10)" /> <span>C. My records are scattered and disorganized.</span></label>
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-back" onclick="prevStep(10)">Back</button>
+                        <button type="button" class="btn btn-submit" id="next-10" onclick="submitQuiz()" disabled>Get My Results</button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="results-container">
+                <div class="results-header">
+                    <h3 style="margin: 0; opacity: 0.9">YOUR RESULTS: WHERE DO YOU STAND?</h3>
+                    <div class="score-circle">
+                        <span id="final-score">0</span>
+                    </div>
+                    <h1 id="tier-name" style="margin: 0; color: var(--accent-gold); font-size: 2.5rem; text-transform: uppercase">TIER</h1>
+                </div>
+
+                <div class="coach-section">
+                    <h3 style="color: var(--primary-purple); font-size: 1.5rem; margin-top: 0">Your Path to Total Financial Clarity</h3>
+                    <p id="tier-description" style="font-size: 1.2rem; line-height: 1.6; color: #444; max-width: 600px; margin: 0 auto"></p>
+
+                    <hr style="border: 0; border-top: 2px solid #eee; margin: 30px 0" />
+
+                    <p style="font-size: 1.1rem; max-width: 600px; margin: 0 auto">True financial security isn't just about having a budget or a high credit score; it's about the freedom to focus on what truly matters without the weight of 'what if.'</p>
+
+                    <a href="#" class="cta-button">Book a Breakthrough Session Here</a>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const totalSteps = 10;
+
+            // Initialize progress bar
+            updateProgress(1);
+
+            function enableNext(stepNum) {
+                document.getElementById('next-' + stepNum).disabled = false;
+            }
+
+            function updateProgress(stepNum) {
+                const percentage = ((stepNum - 1) / totalSteps) * 100;
+                document.getElementById('progress-fill').style.width = percentage + '%';
+                document.getElementById('progress-text-percent').innerText = stepNum + ' of ' + totalSteps;
+            }
+
+            function nextStep(currentStepNum) {
+                document.getElementById('step-' + currentStepNum).classList.remove('active');
+                const nextStepNum = currentStepNum + 1;
+                document.getElementById('step-' + nextStepNum).classList.add('active');
+                updateProgress(nextStepNum);
+                document.getElementById('progress-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function prevStep(currentStepNum) {
+                document.getElementById('step-' + currentStepNum).classList.remove('active');
+                const prevStepNum = currentStepNum - 1;
+                document.getElementById('step-' + prevStepNum).classList.add('active');
+                updateProgress(prevStepNum);
+                document.getElementById('progress-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function submitQuiz() {
+                document.getElementById('step-10').classList.remove('active');
+                document.getElementById('progress-fill').style.width = '100%';
+                document.getElementById('progress-text-percent').innerText = 'Complete!';
+
+                // Hide the progress bar container completely on the results page
+                document.getElementById('progress-container').style.display = 'none';
+
+                const form = document.getElementById('quizForm');
+                const formData = new FormData(form);
+                let score = 0;
+
+                for (let value of formData.values()) {
+                    score += parseInt(value);
+                }
+
+                document.getElementById('final-score').innerText = score;
+
+                let tierName = '';
+                let tierDesc = '';
+
+                if (score >= 10 && score <= 16) {
+                    tierName = 'Struggling';
+                    tierDesc = "<strong>It's okay to be here! This is your starting point.</strong><br><br>Your next steps should include creating a budget and building your first emergency fund.";
+                } else if (score >= 17 && score <= 24) {
+                    tierName = 'Stable';
+                    tierDesc = "<strong>You're on the right track but have room for improvement.</strong><br><br>Your next steps should include creating a consistent savings plan and tackling high-interest debt.";
+                } else if (score >= 25 && score <= 30) {
+                    tierName = 'Thriving';
+                    tierDesc = '<strong>You have a solid financial foundation.</strong><br><br>Your next steps should include optimizing your investments and building generational wealth.';
+                }
+
+                document.getElementById('tier-name').innerText = tierName;
+                document.getElementById('tier-description').innerHTML = tierDesc;
+
+                const resultsDiv = document.getElementById('results-container');
+                resultsDiv.style.display = 'block';
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        </script>
+    </body>
+</html>
